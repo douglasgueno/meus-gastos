@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F4E78">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gastos">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Meus Gastos</title>
+<style>
+:root{--az:#1F4E78;--az2:#2E75B6;--bg:#F2F4F7;--card:#fff;--txt:#1d2433;--mut:#6b7280;--verde:#2E7D32;--verm:#C62828}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;background:var(--az);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px}
+h1{margin:0;font-size:20px}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.mnav button{background:rgba(255,255,255,.15);border:0;color:#fff;font-size:22px;width:44px;height:36px;border-radius:10px}
+.mnav span{font-weight:600;text-transform:capitalize}
+main{padding:12px 12px calc(100px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--az)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.kpi small{display:block;color:var(--mut);font-size:12px;margin-bottom:2px}
+.kpi b{font-size:17px}
+.pos{color:var(--verde)}.neg{color:var(--verm)}.muted{color:var(--mut);font-size:13px}
+.item{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid #eef0f3;gap:10px;cursor:pointer}
+.item:last-child{border-bottom:0}
+.item .t{font-weight:600}.item .s{font-size:12px;color:var(--mut);margin-top:2px}.item .v{font-weight:700;white-space:nowrap}
+#fab{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--az2);color:#fff;font-size:32px;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:6}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #e3e6ea;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;border:0;background:none;padding:9px 0 12px;font-size:12px;color:var(--mut)}
+nav button::before{content:"";display:block;width:6px;height:6px;border-radius:50%;margin:0 auto 4px}
+nav button.on{color:var(--az);font-weight:700}nav button.on::before{background:var(--az2)}
+dialog{border:0;border-radius:18px 18px 0 0;width:100%;max-width:560px;margin:auto auto 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+.dt{font-size:17px;margin:0 0 6px;color:var(--az)}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select{width:100%;font-size:16px;padding:11px;border:1px solid #d0d5dd;border-radius:10px;background:#fff;color:var(--txt);-webkit-appearance:none;appearance:none;min-height:44px}
+.btns{display:flex;gap:8px;margin-top:14px}
+.btn{flex:1;padding:13px;border:0;border-radius:12px;font-size:15px;font-weight:600;background:#e9edf3;color:var(--txt)}
+.btn.pri{background:var(--az2);color:#fff}.btn.del{background:#fde8e8;color:var(--verm)}
+.chart{width:100%;height:auto;display:block}
+.leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;margin-top:6px}
+.leg i,.dleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.donut{display:flex;gap:12px;align-items:center}.dleg{font-size:12px;flex:1}.dleg div{margin:4px 0}
+.cat{margin:8px 0}.cat .l{display:flex;justify-content:space-between;font-size:13px}
+.bar{height:8px;background:#eef0f3;border-radius:6px;overflow:hidden;margin-top:4px}.bar>div{height:100%;background:var(--az2)}
+.bar>div.over{background:var(--verm)}.bar>div.sem{background:#A5A5A5}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:6px 3px;text-align:right;border-bottom:1px solid #eef0f3}
+th:first-child,td:first-child{text-align:left}
+.aviso{background:#FFF4E5;color:#8a4b00;border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px}
+.aviso a{color:#8a4b00;font-weight:700}
+.empty{text-align:center;color:var(--mut);padding:20px 8px;margin:0}
+.hint{font-size:12px;color:var(--mut);margin-top:4px}
+.row3{display:grid;grid-template-columns:1fr 110px 44px;gap:6px;margin-bottom:6px}.row3.r2{grid-template-columns:1fr 44px}
+.x{border:0;background:#fde8e8;color:var(--verm);border-radius:10px;font-size:20px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:#1d2433;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:20;max-width:90%;text-align:center}
+#toast.on{opacity:.95}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Painel</h1>
+  <div id="monthNav" class="mnav">
+    <button id="mPrev" aria-label="Mês anterior">&lsaquo;</button>
+    <span id="mLabel"></span>
+    <button id="mNext" aria-label="Próximo mês">&rsaquo;</button>
+  </div>
+</header>
+<main id="view"></main>
+<button id="fab" aria-label="Adicionar">+</button>
+<nav id="tabs">
+  <button data-tab="painel">Painel</button>
+  <button data-tab="lanc">Lançar</button>
+  <button data-tab="fixos">Fixos</button>
+  <button data-tab="parc">Parcelas</button>
+  <button data-tab="comb">Carro</button>
+  <button data-tab="mais">Mais</button>
+</nav>
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+<div id="toast"></div>
+<script>
+'use strict';
+const KEY = 'meus-gastos-v1';
+const TIPOS_LANC = ['Despesa Variável', 'Despesa Fixa', 'Renda'];
+const TIPOS_REC = ['Despesa Fixa', 'Renda'];
+const FORMAS = ['Pix', 'Cartão de crédito', 'Cartão de débito', 'Dinheiro', 'Boleto', 'Débito automático', 'Transferência'];
+const TIPOS_PARC = ['Cartão de crédito', 'Pix parcelado', 'Financiamento', 'Empréstimo/Dívida'];
+const COMBS = ['Gasolina', 'Etanol', 'Diesel', 'GNV'];
+const CATS_PADRAO = [['Moradia', 1600], ['Supermercado', 900], ['Alimentação fora', 300], ['Transporte', 200],
+  ['Combustível', 450], ['Saúde', 250], ['Educação', 0], ['Lazer', 300], ['Vestuário', 200], ['Contas de consumo', 300],
+  ['Internet/Telefone', 150], ['Assinaturas', 80], ['Seguros', 0], ['Impostos/Taxas', 0], ['Pets', 0],
+  ['Cuidados pessoais', 0], ['Presentes', 0], ['Eletrônicos', 0], ['Investimentos', 0], ['Outros', 0],
+  ['Salário', 0], ['Renda extra', 0]];
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const MESES_L = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const CORES = ['#2E75B6', '#ED7D31', '#A5A5A5', '#FFC000', '#5B9BD5', '#70AD47', '#264478', '#9E480E', '#636363', '#997300'];
+const COL = { lanc: 'lancamentos', rec: 'recorrentes', parc: 'parcelamentos', comb: 'combustivel' };
+
+// ---------- utilidades
+const $ = s => document.querySelector(s);
+const p2 = n => String(n).padStart(2, '0');
+const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
+const ymHoje = () => hojeISO().slice(0, 7);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const R = v => BRL.format(v || 0);
+const pct = x => (isFinite(x) ? (x * 100).toFixed(0) : 0) + '%';
+const fmtN = v => (v || 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+const fmtInt = v => Math.round(v || 0).toLocaleString('pt-BR');
+const fmtIn = v => (v === '' || v == null || v === 0) ? '' : String(v).replace('.', ',');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dataBR = iso => iso ? iso.split('-').reverse().join('/') : '';
+const dataCurta = iso => iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '';
+function num(v) {
+  if (v === '' || v == null) return 0;
+  if (typeof v === 'number') return v;
+  let s = String(v).trim().replace(/[R$\s]/g, '');
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+function curto(v) {
+  const a = Math.abs(v);
+  if (a >= 1000) return (v / 1000).toFixed(1).replace('.', ',') + 'k';
+  if (a < 100 && Math.round(v) !== v) return v.toFixed(1).replace('.', ',');
+  return String(Math.round(v));
+}
+function mdiff(a, b) { const [ay, am] = a.split('-').map(Number), [by, bm] = b.split('-').map(Number); return (ay - by) * 12 + am - bm; }
+function addM(m, n) {
+  let [y, mm] = m.split('-').map(Number); mm += n;
+  y += Math.floor((mm - 1) / 12); mm = ((mm - 1) % 12 + 12) % 12 + 1;
+  return `${y}-${p2(mm)}`;
+}
+const mLabel = m => { const [y, mm] = m.split('-'); return `${MESES[+mm - 1]}/${y.slice(2)}`; };
+const mLong = m => { const [y, mm] = m.split('-'); return `${MESES_L[+mm - 1]} ${y}`; };
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
+
+// ---------- dados
+function novo() {
+  return {
+    config: { saldoInicial: 0, varPrev: 0, combPrev: 0, categorias: CATS_PADRAO.map(([nome, meta]) => ({ nome, meta })),
+      cartoes: ['Cartão 1', 'Cartão 2'], ultimoBackup: null },
+    lancamentos: [], recorrentes: [], parcelamentos: [], combustivel: []
+  };
+}
+function normaliza(s) {
+  const b = novo();
+  for (const k of Object.values(COL)) if (!Array.isArray(s[k])) s[k] = [];
+  s.config = Object.assign(b.config, s.config || {});
+  return s;
+}
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.config) return normaliza(s); } catch (e) { /* dados corrompidos: começa vazio */ }
+  return novo();
+}
+let S = load();
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+const vazio = () => Object.values(COL).every(k => !S[k].length);
+const catNomes = () => S.config.categorias.map(c => c.nome);
+
+// ---------- cálculos
+const ativo = (r, m) => (!r.inicio || r.inicio <= m) && (!r.fim || r.fim >= m);
+const noMes = (d, m) => !!d && d.slice(0, 7) === m;
+const recSum = (tipo, m, f) => S.recorrentes.filter(r => r.tipo === tipo && ativo(r, m) && (!f || f(r))).reduce((a, r) => a + num(r.valor), 0);
+const lancSum = (f, m) => S.lancamentos.filter(l => noMes(l.data, m) && f(l)).reduce((a, l) => a + num(l.valor), 0);
+const vParc = p => num(p.parcela) > 0 ? num(p.parcela) : num(p.total) / (num(p.n) || 1);
+function parcNoMes(p, m) { if (!p.inicio || !p.n) return 0; const i = mdiff(m, p.inicio); return i >= 0 && i < num(p.n) ? vParc(p) : 0; }
+const combMes = m => S.combustivel.filter(c => noMes(c.data, m)).reduce((a, c) => a + num(c.valor), 0);
+function mes(m) {
+  const p = {};
+  TIPOS_PARC.forEach(t => p[t] = S.parcelamentos.filter(x => x.tipo === t).reduce((a, x) => a + parcNoMes(x, m), 0));
+  const renda = recSum('Renda', m) + lancSum(l => l.tipo === 'Renda', m);
+  const fixas = recSum('Despesa Fixa', m) + lancSum(l => l.tipo === 'Despesa Fixa', m);
+  const variaveis = lancSum(l => l.tipo === 'Despesa Variável', m);
+  const comb = combMes(m);
+  const parcelas = Object.values(p).reduce((a, b) => a + b, 0);
+  const total = fixas + variaveis + comb + parcelas;
+  const debito = recSum('Despesa Fixa', m, r => r.debito === 'Sim') + lancSum(l => l.forma === 'Débito automático' && l.tipo !== 'Renda', m);
+  return { m, renda, fixas, variaveis, comb, p, parcelas, total, saldo: renda - total, debito };
+}
+function infoParc(p) {
+  const n = num(p.n);
+  const pagas = p.inicio ? Math.max(0, Math.min(n, mdiff(ymHoje(), p.inicio) + 1)) : 0;
+  const rest = n - pagas;
+  return { pagas, rest, saldo: rest * vParc(p), fim: p.inicio ? addM(p.inicio, n - 1) : '', quitado: rest <= 0 };
+}
+function saldoDevedor() {
+  const porTipo = {}; let total = 0;
+  TIPOS_PARC.forEach(t => porTipo[t] = 0);
+  S.parcelamentos.forEach(p => { const s = infoParc(p).saldo; porTipo[p.tipo] = (porTipo[p.tipo] || 0) + s; total += s; });
+  return { total, porTipo };
+}
+function combStats() {
+  const L = [...S.combustivel].sort((a, b) => (a.data || '').localeCompare(b.data || '') || num(a.odometro) - num(b.odometro));
+  let prev = null, sumKm = 0, sumLkm = 0, totV = 0, totL = 0;
+  const rows = L.map(c => {
+    const r = { c, km: 0, kmL: 0, preco: num(c.litros) ? num(c.valor) / num(c.litros) : 0 };
+    if (prev && num(c.odometro) > num(prev.odometro) && num(c.litros)) {
+      r.km = num(c.odometro) - num(prev.odometro); r.kmL = r.km / num(c.litros);
+      sumKm += r.km; sumLkm += num(c.litros);
+    }
+    if (num(c.odometro)) prev = c;
+    totV += num(c.valor); totL += num(c.litros);
+    return r;
+  });
+  const kmL = sumLkm ? sumKm / sumLkm : 0, preco = totL ? totV / totL : 0;
+  const meses = {};
+  L.forEach(c => { if (c.data) { const k = c.data.slice(0, 7); meses[k] = (meses[k] || 0) + num(c.valor); } });
+  const vs = Object.values(meses);
+  return { rows, kmL, preco, custoKm: kmL ? preco / kmL : 0, totKm: sumKm, totV, totL, mediaMes: vs.length ? vs.reduce((a, b) => a + b, 0) / vs.length : 0 };
+}
+function varPrevisto() {
+  if (num(S.config.varPrev) > 0) return num(S.config.varPrev);
+  const h = ymHoje(); let s = 0;
+  for (let i = 1; i <= 3; i++) s += lancSum(l => l.tipo === 'Despesa Variável', addM(h, -i));
+  return s / 3;
+}
+const combPrevisto = () => num(S.config.combPrev) > 0 ? num(S.config.combPrev) : combStats().mediaMes;
+function previsao() {
+  const h = ymHoje(), vp = varPrevisto(), cp = combPrevisto(); let acum = num(S.config.saldoInicial); const out = [];
+  for (let i = 1; i <= 12; i++) {
+    const m = addM(h, i), renda = recSum('Renda', m), fixas = recSum('Despesa Fixa', m);
+    const parcelas = S.parcelamentos.reduce((a, p) => a + parcNoMes(p, m), 0);
+    const total = fixas + vp + cp + parcelas, saldo = renda - total; acum += saldo;
+    out.push({ m, renda, fixas, parcelas, total, saldo, acum });
+  }
+  return out;
+}
+function porCategoria(m) {
+  const g = {}; const add = (k, v) => { if (v > 0) { k = k || 'Outros'; g[k] = (g[k] || 0) + v; } };
+  S.lancamentos.filter(l => noMes(l.data, m) && l.tipo !== 'Renda').forEach(l => add(l.categoria, num(l.valor)));
+  S.recorrentes.filter(r => r.tipo === 'Despesa Fixa' && ativo(r, m)).forEach(r => add(r.categoria, num(r.valor)));
+  S.parcelamentos.forEach(p => add(p.categoria, parcNoMes(p, m)));
+  add('Combustível', combMes(m));
+  return g;
+}
+
+// ---------- gráficos (SVG)
+const legenda = arr => `<div class="leg">${arr.map(([n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('')}</div>`;
+function barChart(labels, series) {
+  const W = 340, H = 190, pl = 40, pb = 22, pt = 8, ch = H - pt - pb;
+  const max = Math.max(1, ...series.flatMap(s => s.v));
+  const gw = (W - pl) / labels.length, bw = Math.min(16, (gw - 8) / series.length);
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart">`;
+  for (let i = 0; i <= 4; i++) {
+    const y = pt + ch * i / 4;
+    s += `<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="#eef0f3"/><text x="${pl - 4}" y="${y + 3}" font-size="9" text-anchor="end" fill="#6b7280">${curto(max * (1 - i / 4))}</text>`;
+  }
+  labels.forEach((lb, i) => {
+    const x0 = pl + gw * i + (gw - bw * series.length) / 2;
+    series.forEach((se, j) => {
+      const bh = ch * Math.max(0, se.v[i] || 0) / max;
+      s += `<rect x="${x0 + bw * j}" y="${pt + ch - bh}" width="${bw - 1}" height="${bh}" rx="2" fill="${se.cor}"/>`;
+    });
+    s += `<text x="${pl + gw * i + gw / 2}" y="${H - 6}" font-size="10" text-anchor="middle" fill="#6b7280">${esc(lb)}</text>`;
+  });
+  return s + '</svg>' + legenda(series.map(x => [x.nome, x.cor]));
+}
+function lineChart(labels, series) {
+  const W = 340, H = 190, pl = 44, pb = 22, pt = 10, ch = H - pt - pb, n = labels.length;
+  const all = series.flatMap(s => s.v);
+  let mx = Math.max(...all), mn = Math.min(...all);
+  if (mn > 0 && mn > mx * 0.5) mn = mn * 0.9; else mn = Math.min(0, mn);
+  if (mx === mn) mx = mn + 1;
+  const y = v => pt + ch * (mx - v) / (mx - mn), x = i => pl + (W - pl - 12) * (n <= 1 ? 0.5 : i / (n - 1));
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart">`;
+  for (let i = 0; i <= 4; i++) {
+    const v = mx - (mx - mn) * i / 4, yy = y(v);
+    s += `<line x1="${pl}" x2="${W}" y1="${yy}" y2="${yy}" stroke="#eef0f3"/><text x="${pl - 4}" y="${yy + 3}" font-size="9" text-anchor="end" fill="#6b7280">${curto(v)}</text>`;
+  }
+  if (mn < 0) s += `<line x1="${pl}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#999" stroke-dasharray="3 3"/>`;
+  series.forEach(se => {
+    s += `<polyline points="${se.v.map((v, i) => `${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="${se.cor}" stroke-width="2.5"/>`;
+    se.v.forEach((v, i) => s += `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${v < 0 ? '#C62828' : se.cor}"/>`);
+  });
+  const step = Math.ceil(n / 6);
+  labels.forEach((lb, i) => { if ((n - 1 - i) % step === 0) s += `<text x="${x(i)}" y="${H - 6}" font-size="10" text-anchor="middle" fill="#6b7280">${esc(lb)}</text>`; });
+  return s + '</svg>' + (series.length > 1 ? legenda(series.map(x => [x.nome, x.cor])) : '');
+}
+function donut(items) {
+  const tot = items.reduce((a, b) => a + b[1], 0) || 1; let off = 25;
+  let s = `<div class="donut"><svg viewBox="0 0 42 42" width="130" height="130"><circle cx="21" cy="21" r="15.915" fill="none" stroke="#eef0f3" stroke-width="6"/>`;
+  items.forEach(([, v], i) => {
+    const p = v / tot * 100;
+    s += `<circle cx="21" cy="21" r="15.915" fill="none" stroke="${CORES[i % CORES.length]}" stroke-width="6" stroke-dasharray="${p} ${100 - p}" stroke-dashoffset="${off}"/>`;
+    off -= p;
+  });
+  s += `<text x="21" y="22.5" text-anchor="middle" font-size="5" font-weight="700" fill="#1d2433">${esc(curto(tot))}</text></svg><div class="dleg">`;
+  s += items.map(([l, v], i) => `<div><i style="background:${CORES[i % CORES.length]}"></i>${esc(l)} <b>${R(v)}</b> <span class="muted">${pct(v / tot)}</span></div>`).join('');
+  return s + '</div></div>';
+}
+function catBars(m) {
+  const g = porCategoria(m), metas = Object.fromEntries(S.config.categorias.map(c => [c.nome, num(c.meta)]));
+  const nomes = [...new Set([...Object.keys(g), ...Object.keys(metas).filter(k => metas[k] > 0)])].sort((a, b) => (g[b] || 0) - (g[a] || 0));
+  if (!nomes.length) return '<p class="empty">Sem gastos neste mês.</p>';
+  const maxG = Math.max(1, ...Object.values(g));
+  return nomes.map(n => {
+    const v = g[n] || 0, meta = metas[n] || 0;
+    const w = meta ? Math.min(100, v / meta * 100) : v / maxG * 100;
+    const cls = meta ? (v > meta ? 'over' : '') : 'sem';
+    return `<div class="cat"><div class="l"><span>${esc(n)}</span><span>${R(v)}${meta ? ` <span class="muted">de ${R(meta)}</span>` : ''}</span></div><div class="bar"><div class="${cls}" style="width:${w}%"></div></div></div>`;
+  }).join('') + '<p class="muted">Vermelho = passou da meta. Cinza = categoria sem meta (ajuste em Mais).</p>';
+}
+
+// ---------- componentes
+const card = (t, body) => `<div class="card"><h2>${t}</h2>${body}</div>`;
+const kpi = (l, v, cls = '') => `<div class="kpi"><small>${l}</small><b class="${cls}">${esc(v)}</b></div>`;
+const item = (kind, id, t, s, v, cls = '') => `<div class="item" data-edit="${kind}:${id}"><div><div class="t">${esc(t)}</div><div class="s">${esc(s)}</div></div><div class="v ${cls}">${esc(v)}</div></div>`;
+const vazioMsg = '<p class="empty">Nada cadastrado. Toque no + para adicionar.</p>';
+
+// ---------- telas
+function vPainel() {
+  const m = mes(mesSel), cs = combStats(), pv = previsao(), dev = saldoDevedor();
+  let h = '';
+  if (vazio()) {
+    h += card('Bem-vindo!', `<p class="muted">Comece cadastrando salário e contas fixas na aba <b>Fixos</b>. Gastos do dia a dia: botão <b>+</b>. Parcelados e dívidas: aba <b>Parcelas</b>. Abastecimentos: aba <b>Carro</b>.</p><div class="btns"><button class="btn" data-act="exemplo">Ver com dados de exemplo</button></div>`);
+  } else {
+    const dias = S.config.ultimoBackup ? Math.floor((Date.now() - S.config.ultimoBackup) / 864e5) : null;
+    if (dias === null || dias >= 7) h += `<div class="aviso">${dias === null ? 'Você ainda não fez backup.' : `Último backup há ${dias} dias.`} <a href="#" data-act="backup">Fazer backup agora</a></div>`;
+  }
+  const comp = m.renda ? m.total / m.renda : 0, prev12 = pv.length ? pv[pv.length - 1].acum : 0;
+  h += `<div class="kpis">${kpi('Renda do mês', R(m.renda), 'pos')}${kpi('Despesas do mês', R(m.total))}
+    ${kpi('Saldo do mês', R(m.saldo), m.saldo < 0 ? 'neg' : 'pos')}${kpi('Renda comprometida', m.renda ? pct(comp) : '-', comp > 0.9 ? 'neg' : '')}
+    ${kpi('Em débito automático', R(m.debito))}${kpi('Parcelas do mês', R(m.parcelas))}
+    ${kpi('Saldo devedor total', R(dev.total))}${kpi('Saldo previsto em 12 meses', R(prev12), prev12 < 0 ? 'neg' : 'pos')}
+    ${kpi('Consumo médio do carro', cs.kmL ? fmtN(cs.kmL) + ' km/L' : '-')}${kpi('Combustível por mês (média)', R(cs.mediaMes))}</div>`;
+  const ms = [...Array(6)].map((_, i) => addM(mesSel, i - 5)), dd = ms.map(mes);
+  h += card('Renda x despesas (6 meses)', barChart(ms.map(mLabel), [{ nome: 'Renda', cor: '#70AD47', v: dd.map(x => x.renda) }, { nome: 'Despesas', cor: '#C62828', v: dd.map(x => x.total) }]));
+  const partes = [['Fixas', m.fixas], ['Variáveis', m.variaveis], ['Combustível', m.comb], ['Cartão parcelado', m.p['Cartão de crédito']],
+    ['Pix parcelado', m.p['Pix parcelado']], ['Financiamentos', m.p['Financiamento']], ['Empréstimos/Dívidas', m.p['Empréstimo/Dívida']]].filter(x => x[1] > 0);
+  h += card('Para onde foi o dinheiro', partes.length ? donut(partes) : '<p class="empty">Sem despesas neste mês.</p>');
+  h += card('Categorias x meta', catBars(mesSel));
+  h += card('Previsão do saldo em conta (12 meses)', lineChart(pv.map(x => mLabel(x.m)), [{ nome: 'Saldo acumulado', cor: '#2E75B6', v: pv.map(x => x.acum) }]) + '<p class="muted">Detalhes em Mais &gt; Previsão.</p>');
+  const dv = Object.entries(dev.porTipo).filter(x => x[1] > 0);
+  if (dv.length) h += card('Saldo devedor por tipo', donut(dv));
+  return h;
+}
+function vLanc() {
+  const L = S.lancamentos.filter(l => noMes(l.data, mesSel)).sort((a, b) => b.data.localeCompare(a.data));
+  let ren = 0, des = 0;
+  L.forEach(l => l.tipo === 'Renda' ? ren += num(l.valor) : des += num(l.valor));
+  let h = `<div class="kpis">${kpi('Entradas avulsas', R(ren), 'pos')}${kpi('Saídas avulsas', R(des), 'neg')}</div>`;
+  h += card('Lançamentos do mês', L.length ? L.map(l => item('lanc', l.id, l.desc || l.categoria || l.tipo,
+    [dataBR(l.data), l.categoria, l.forma + (l.forma === 'Cartão de crédito' && l.cartao ? ` (${l.cartao})` : '')].filter(Boolean).join(' · '),
+    (l.tipo === 'Renda' ? '+ ' : '- ') + R(num(l.valor)), l.tipo === 'Renda' ? 'pos' : '')).join('')
+    : '<p class="empty">Nada lançado neste mês. Toque no + para lançar.</p>');
+  return h + '<p class="muted">Contas e rendas mensais ficam na aba Fixos, parcelas na aba Parcelas e abastecimentos na aba Carro (não lance de novo aqui).</p>';
+}
+function vFixos() {
+  const at = S.recorrentes.filter(r => ativo(r, mesSel));
+  const rd = at.filter(r => r.tipo === 'Renda').reduce((a, r) => a + num(r.valor), 0);
+  const fx = at.filter(r => r.tipo === 'Despesa Fixa').reduce((a, r) => a + num(r.valor), 0);
+  const deb = at.filter(r => r.tipo === 'Despesa Fixa' && r.debito === 'Sim').reduce((a, r) => a + num(r.valor), 0);
+  let h = `<div class="kpis">${kpi('Rendas fixas', R(rd), 'pos')}${kpi('Despesas fixas', R(fx), 'neg')}${kpi('Em débito automático', R(deb))}${kpi('Sobra dos fixos', R(rd - fx), rd - fx < 0 ? 'neg' : 'pos')}</div>`;
+  for (const t of ['Renda', 'Despesa Fixa']) {
+    const L = S.recorrentes.filter(r => r.tipo === t).sort((a, b) => num(b.valor) - num(a.valor));
+    h += card(t === 'Renda' ? 'Rendas mensais' : 'Despesas fixas mensais', L.length ? L.map(r => {
+      const on = ativo(r, mesSel);
+      const s = [r.categoria, r.dia ? 'dia ' + r.dia : '', t !== 'Renda' && r.debito === 'Sim' ? 'débito automático' : '',
+        r.fim ? 'até ' + mLabel(r.fim) : '', on ? '' : 'fora do período neste mês'].filter(Boolean).join(' · ');
+      return item('rec', r.id, r.desc, s, R(num(r.valor)), on ? (t === 'Renda' ? 'pos' : '') : 'muted');
+    }).join('') : vazioMsg);
+  }
+  return h;
+}
+function vParcelas() {
+  const dev = saldoDevedor();
+  const rows = TIPOS_PARC.map(t => {
+    const L = S.parcelamentos.filter(p => p.tipo === t);
+    return [t, L.reduce((a, p) => a + parcNoMes(p, mesSel), 0), dev.porTipo[t] || 0, L.filter(p => !infoParc(p).quitado).length];
+  });
+  let h = card('Resumo do mês', `<table><tr><th>Tipo</th><th>Parcelas</th><th>Saldo devedor</th></tr>${rows.map(r => `<tr><td>${r[0]} <span class="muted">(${r[3]})</span></td><td>${R(r[1])}</td><td>${R(r[2])}</td></tr>`).join('')}<tr><th>Total</th><th>${R(rows.reduce((a, r) => a + r[1], 0))}</th><th>${R(dev.total)}</th></tr></table><p class="muted">(n) = contratos em aberto.</p>`);
+  const fat = S.config.cartoes.map(c => {
+    const pa = S.parcelamentos.filter(p => p.tipo === 'Cartão de crédito' && p.inst === c).reduce((a, p) => a + parcNoMes(p, mesSel), 0);
+    const av = lancSum(l => l.forma === 'Cartão de crédito' && l.cartao === c && l.tipo !== 'Renda', mesSel);
+    return [c, pa, av];
+  });
+  if (fat.length) h += card('Fatura estimada por cartão', `<table><tr><th>Cartão</th><th>Parcelas</th><th>À vista</th><th>Total</th></tr>${fat.map(f => `<tr><td>${esc(f[0])}</td><td>${R(f[1])}</td><td>${R(f[2])}</td><td><b>${R(f[1] + f[2])}</b></td></tr>`).join('')}</table>`);
+  const L = S.parcelamentos.map(p => [p, infoParc(p)]).sort((a, b) => a[1].quitado - b[1].quitado || b[1].saldo - a[1].saldo);
+  h += card('Parcelamentos e dívidas', L.length ? L.map(([p, i]) => item('parc', p.id, p.desc,
+    `${p.tipo} · ${p.inst || p.banco || '-'} · ${i.pagas}/${p.n} pagas · ${i.quitado ? 'quitado' : 'até ' + mLabel(i.fim) + ' · falta ' + R(i.saldo)}`,
+    R(vParc(p)) + '/mês', i.quitado ? 'muted' : '')).join('') : vazioMsg);
+  return h;
+}
+function vComb() {
+  const cs = combStats();
+  let h = `<div class="kpis">${kpi('Consumo médio', cs.kmL ? fmtN(cs.kmL) + ' km/L' : '-')}${kpi('Custo por km', cs.custoKm ? R(cs.custoKm) : '-')}
+    ${kpi('Preço médio do litro', cs.preco ? R(cs.preco) : '-')}${kpi('Gasto médio por mês', R(cs.mediaMes))}
+    ${kpi('Km rodados', fmtInt(cs.totKm) + ' km')}${kpi('Total gasto', R(cs.totV))}</div>`;
+  const com = cs.rows.filter(r => r.kmL > 0).slice(-12);
+  if (com.length > 1) h += card('Consumo por abastecimento (km/L)', lineChart(com.map(r => dataCurta(r.c.data)), [{ nome: 'km/L', cor: '#2E75B6', v: com.map(r => +r.kmL.toFixed(2)) }]));
+  const ms = [...Array(6)].map((_, i) => addM(ymHoje(), i - 5));
+  h += card('Gasto com combustível por mês', barChart(ms.map(mLabel), [{ nome: 'Combustível', cor: '#ED7D31', v: ms.map(combMes) }]));
+  h += card('Abastecimentos', cs.rows.length ? [...cs.rows].reverse().map(r => item('comb', r.c.id, `${dataBR(r.c.data)} · ${r.c.tipo || ''}`,
+    `${fmtN(num(r.c.litros))} L · ${R(r.preco)}/L${r.km ? ` · ${fmtInt(r.km)} km · ${fmtN(r.kmL)} km/L` : ''}${r.c.posto ? ' · ' + r.c.posto : ''}`,
+    R(num(r.c.valor)))).join('') : vazioMsg);
+  return h + '<p class="muted">Dica: anote o km do painel e encha o tanque sempre que puder, para o consumo ficar certo.</p>';
+}
+function vMais() {
+  const pv = previsao();
+  let h = card('Previsão dos próximos 12 meses', `<table><tr><th>Mês</th><th>Renda</th><th>Despesas</th><th>Saldo</th><th>Acumulado</th></tr>${pv.map(x => `<tr><td>${mLabel(x.m)}</td><td>${curto(x.renda)}</td><td>${curto(x.total)}</td><td class="${x.saldo < 0 ? 'neg' : ''}">${curto(x.saldo)}</td><td class="${x.acum < 0 ? 'neg' : 'pos'}">${curto(x.acum)}</td></tr>`).join('')}</table>
+    <p class="muted">Usa os fixos, rendas e parcelas cadastrados, gastos variáveis de ${R(varPrevisto())}/mês e combustível de ${R(combPrevisto())}/mês. Ponto de partida: saldo em conta de ${R(num(S.config.saldoInicial))}.</p>`);
+  h += card('Backup (iCloud) e Excel', `<p class="muted">Os dados ficam guardados só neste aparelho. Faça backup toda semana: toque em <b>Fazer backup</b> e escolha <b>Salvar em Arquivos &gt; iCloud Drive</b>.</p>
+    ${S.config.ultimoBackup ? `<p class="muted">Último backup: ${new Date(S.config.ultimoBackup).toLocaleString('pt-BR')}</p>` : ''}
+    <div class="btns"><button class="btn pri" data-act="backup">Fazer backup</button><button class="btn" data-act="restaurar">Restaurar backup</button></div>
+    <div class="btns"><button class="btn" data-act="csv">Exportar lançamentos para Excel</button></div>`);
+  h += card('Ajustes', `<label>Saldo em conta hoje (R$)</label><input data-cfg="saldoInicial" inputmode="decimal" value="${esc(fmtIn(S.config.saldoInicial))}">
+    <label>Gasto variável previsto por mês (vazio = média dos últimos 3 meses)</label><input data-cfg="varPrev" inputmode="decimal" value="${esc(fmtIn(S.config.varPrev))}">
+    <label>Combustível previsto por mês (vazio = média)</label><input data-cfg="combPrev" inputmode="decimal" value="${esc(fmtIn(S.config.combPrev))}">`);
+  h += card('Categorias e meta mensal', S.config.categorias.map((c, i) => `<div class="row3"><input data-cat="${i}" data-f="nome" value="${esc(c.nome)}"><input data-cat="${i}" data-f="meta" inputmode="decimal" placeholder="Meta R$" value="${esc(fmtIn(c.meta))}"><button class="x" data-act="delcat" data-i="${i}" aria-label="Remover">&times;</button></div>`).join('')
+    + '<div class="btns"><button class="btn" data-act="addcat">Adicionar categoria</button></div>');
+  h += card('Cartões de crédito', S.config.cartoes.map((c, i) => `<div class="row3 r2"><input data-cartao="${i}" value="${esc(c)}"><button class="x" data-act="delcartao" data-i="${i}" aria-label="Remover">&times;</button></div>`).join('')
+    + '<div class="btns"><button class="btn" data-act="addcartao">Adicionar cartão</button></div>');
+  h += card('Dados', `<div class="btns">${vazio() ? '<button class="btn" data-act="exemplo">Carregar exemplo</button>' : ''}<button class="btn del" data-act="apagar">Apagar tudo</button></div>`);
+  return h;
+}
+
+// ---------- formulários
+const FORMS = {
+  lanc: { tit: 'Lançamento', campos: [
+    { k: 'valor', l: 'Valor (R$)', t: 'money', req: 1 },
+    { k: 'tipo', l: 'Tipo', t: 'sel', o: () => TIPOS_LANC, d: 'Despesa Variável' },
+    { k: 'desc', l: 'Descrição', t: 'text' },
+    { k: 'categoria', l: 'Categoria', t: 'sel', o: catNomes, d: 'Supermercado' },
+    { k: 'forma', l: 'Forma de pagamento', t: 'sel', o: () => FORMAS, d: 'Pix' },
+    { k: 'cartao', l: 'Cartão', t: 'sel', o: () => S.config.cartoes, si: v => v.forma === 'Cartão de crédito' },
+    { k: 'data', l: 'Data', t: 'date', req: 1, d: hojeISO }] },
+  rec: { tit: 'Fixo ou renda mensal', campos: [
+    { k: 'desc', l: 'Descrição', t: 'text', req: 1 },
+    { k: 'tipo', l: 'Tipo', t: 'sel', o: () => TIPOS_REC, d: 'Despesa Fixa' },
+    { k: 'valor', l: 'Valor mensal (R$)', t: 'money', req: 1 },
+    { k: 'categoria', l: 'Categoria', t: 'sel', o: catNomes, d: 'Moradia' },
+    { k: 'dia', l: 'Dia do vencimento', t: 'int' },
+    { k: 'debito', l: 'Débito automático?', t: 'sel', o: () => ['Não', 'Sim'], d: 'Não', si: v => v.tipo === 'Despesa Fixa' },
+    { k: 'inicio', l: 'Começa em (mês)', t: 'month', d: ymHoje },
+    { k: 'fim', l: 'Termina em (mês, opcional)', t: 'month', h: 'Deixe vazio se não tiver prazo.' }] },
+  parc: { tit: 'Parcelamento ou dívida', campos: [
+    { k: 'desc', l: 'Descrição', t: 'text', req: 1 },
+    { k: 'tipo', l: 'Tipo', t: 'sel', o: () => TIPOS_PARC, d: 'Cartão de crédito' },
+    { k: 'inst', l: 'Cartão', t: 'sel', o: () => S.config.cartoes, si: v => v.tipo === 'Cartão de crédito' },
+    { k: 'banco', l: 'Banco / instituição', t: 'text', si: v => v.tipo !== 'Cartão de crédito' },
+    { k: 'categoria', l: 'Categoria', t: 'sel', o: catNomes, d: 'Outros' },
+    { k: 'total', l: 'Valor total (R$)', t: 'money', req: 1 },
+    { k: 'n', l: 'Número de parcelas', t: 'int', req: 1 },
+    { k: 'parcela', l: 'Valor da parcela (R$)', t: 'money', h: 'Deixe vazio para dividir o total. Se tiver juros, digite o valor real.' },
+    { k: 'inicio', l: 'Mês da 1ª parcela', t: 'month', req: 1, d: ymHoje }] },
+  comb: { tit: 'Abastecimento', campos: [
+    { k: 'valor', l: 'Valor pago (R$)', t: 'money', req: 1 },
+    { k: 'litros', l: 'Litros', t: 'money', req: 1 },
+    { k: 'odometro', l: 'Km do painel (odômetro)', t: 'int', h: 'Encha o tanque para o consumo ficar certo.' },
+    { k: 'tipo', l: 'Combustível', t: 'sel', o: () => COMBS, d: 'Gasolina' },
+    { k: 'posto', l: 'Posto', t: 'text' },
+    { k: 'data', l: 'Data', t: 'date', req: 1, d: hojeISO }] }
+};
+let formCtx = null;
+function campo(c, val) {
+  const id = `f_${c.k}`;
+  if (c.t === 'sel') {
+    const os = c.o();
+    return `<select id="${id}">${c.d === undefined ? '<option value=""></option>' : ''}${os.map(o => `<option${o === val ? ' selected' : ''}>${esc(o)}</option>`).join('')}${val && !os.includes(val) ? `<option selected>${esc(val)}</option>` : ''}</select>`;
+  }
+  const attrs = { money: 'type="text" inputmode="decimal"', int: 'type="text" inputmode="numeric"', text: 'type="text"', date: 'type="date"', month: 'type="month"' }[c.t];
+  const vv = c.t === 'money' ? fmtIn(val) : val;
+  return `<input id="${id}" ${attrs} value="${esc(vv)}" autocomplete="off">`;
+}
+function lerForm() { const v = {}; FORMS[formCtx.kind].campos.forEach(c => v[c.k] = $(`#f_${c.k}`).value); return v; }
+function aplicaSi() { const v = lerForm(); FORMS[formCtx.kind].campos.forEach(c => { if (c.si) $(`.fld[data-k="${c.k}"]`).style.display = c.si(v) ? '' : 'none'; }); }
+function openForm(kind, id) {
+  const F = FORMS[kind], obj = id ? S[COL[kind]].find(x => x.id === id) : null;
+  if (id && !obj) return;
+  formCtx = { kind, id };
+  let h = `<h2 class="dt">${obj ? 'Editar' : 'Novo'}: ${F.tit}</h2>`;
+  F.campos.forEach(c => {
+    const val = obj ? (obj[c.k] ?? '') : (typeof c.d === 'function' ? c.d() : (c.d ?? ''));
+    h += `<div class="fld" data-k="${c.k}"><label for="f_${c.k}">${c.l}${c.req ? ' *' : ''}</label>${campo(c, val)}${c.h ? `<div class="hint">${c.h}</div>` : ''}</div>`;
+  });
+  h += `<div class="btns">${obj ? '<button class="btn del" data-f="del">Excluir</button>' : ''}<button class="btn" data-f="cancel">Cancelar</button><button class="btn pri" data-f="ok">Salvar</button></div>`;
+  $('#dlgBody').innerHTML = h;
+  aplicaSi();
+  $('#dlg').showModal();
+}
+function salvarForm() {
+  const { kind, id } = formCtx, raw = lerForm(), o = {};
+  for (const c of FORMS[kind].campos) {
+    const vis = !c.si || c.si(raw);
+    let x = vis ? raw[c.k] : '';
+    if (c.t === 'money') x = String(x).trim() === '' ? '' : num(x);
+    else if (c.t === 'int') x = String(x).trim() === '' ? '' : (parseInt(String(x).replace(/\D/g, ''), 10) || '');
+    else x = String(x).trim();
+    if (c.req && vis && (x === '' || (typeof x === 'number' && x <= 0))) { alert(`Preencha: ${c.l}`); return; }
+    o[c.k] = x;
+  }
+  if (kind === 'rec' && o.fim && o.inicio && o.fim < o.inicio) { alert('O mês final não pode ser antes do inicial.'); return; }
+  const col = S[COL[kind]];
+  if (id) Object.assign(col.find(x => x.id === id), o); else { o.id = uid(); col.push(o); }
+  save(); $('#dlg').close();
+  if (kind === 'lanc' && o.data && tab === 'lanc') mesSel = o.data.slice(0, 7);
+  render(); toast('Salvo');
+}
+
+// ---------- backup e exportação
+async function compartilhar(nome, conteudo, tipo) {
+  const blob = new Blob([conteudo], { type: tipo });
+  const file = new File([blob], nome, { type: tipo });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: nome }); return true; }
+    catch (e) { if (e.name === 'AbortError') return false; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = nome;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  return true;
+}
+async function backup() {
+  if (await compartilhar(`meus-gastos-backup-${hojeISO()}.json`, JSON.stringify(S, null, 1), 'application/json')) {
+    S.config.ultimoBackup = Date.now(); save(); render(); toast('Backup criado');
+  }
+}
+$('#fileIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const obj = JSON.parse(await f.text());
+    if (!obj || !obj.config || !Array.isArray(obj.lancamentos)) throw new Error('arquivo inválido');
+    if (!confirm('Substituir os dados deste aparelho pelos do backup?')) return;
+    S = normaliza(obj); save(); render(); toast('Backup restaurado');
+  } catch (err) { alert('Não consegui ler esse arquivo. Escolha um backup gerado pelo app (.json).'); }
+});
+function exportarCSV() {
+  const q = v => typeof v === 'number' ? v.toFixed(2).replace('.', ',') : `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const L = [...S.lancamentos].sort((a, b) => (a.data || '').localeCompare(b.data || ''));
+  const linhas = [['Data', 'Descrição', 'Tipo', 'Categoria', 'Forma de pagamento', 'Cartão', 'Valor (R$)'].map(q).join(';')];
+  L.forEach(l => linhas.push([dataBR(l.data), l.desc, l.tipo, l.categoria, l.forma, l.forma === 'Cartão de crédito' ? l.cartao : '', num(l.valor)].map(q).join(';')));
+  compartilhar(`meus-gastos-lancamentos-${hojeISO()}.csv`, '\ufeff' + linhas.join('\r\n'), 'text/csv');
+}
+function carregaExemplo() {
+  const h = ymHoje(), d = (m, dia) => `${addM(h, m)}-${p2(dia)}`;
+  S = novo(); S.config.saldoInicial = 1500;
+  const rc = (desc, tipo, categoria, valor, dia, debito) => ({ id: uid(), desc, tipo, categoria, valor, dia, debito, inicio: addM(h, -6), fim: '' });
+  S.recorrentes = [rc('Salário', 'Renda', 'Salário', 5200, 5, 'Não'), rc('Aluguel', 'Despesa Fixa', 'Moradia', 1500, 10, 'Não'),
+    rc('Energia elétrica', 'Despesa Fixa', 'Contas de consumo', 230, 15, 'Sim'), rc('Internet + celular', 'Despesa Fixa', 'Internet/Telefone', 139.9, 20, 'Sim'),
+    rc('Streaming', 'Despesa Fixa', 'Assinaturas', 55.9, 8, 'Sim'), rc('Seguro do carro', 'Despesa Fixa', 'Seguros', 180, 12, 'Sim')];
+  const lc = (m, dia, desc, tipo, categoria, forma, valor, cartao = '') => ({ id: uid(), data: d(m, dia), desc, tipo, categoria, forma, cartao, valor });
+  for (const m of [-3, -2, -1, 0]) {
+    S.lancamentos.push(lc(m, 3, 'Supermercado do mês', 'Despesa Variável', 'Supermercado', 'Cartão de débito', 620 + Math.abs(m) * 35),
+      lc(m, 12, 'Jantar fora', 'Despesa Variável', 'Alimentação fora', 'Cartão de crédito', 110 + Math.abs(m) * 12, 'Cartão 1'),
+      lc(m, 18, 'Farmácia', 'Despesa Variável', 'Saúde', 'Pix', 70 + Math.abs(m) * 9));
+  }
+  S.lancamentos.push(lc(-1, 25, 'Freela', 'Renda', 'Renda extra', 'Pix', 800), lc(-2, 9, 'Cinema', 'Despesa Variável', 'Lazer', 'Cartão de crédito', 64, 'Cartão 1'),
+    lc(-1, 15, 'Roupa', 'Despesa Variável', 'Vestuário', 'Cartão de crédito', 219.9, 'Cartão 2'));
+  const pc = (desc, tipo, inst, banco, categoria, total, n, parcela, ini) => ({ id: uid(), desc, tipo, inst, banco, categoria, total, n, parcela, inicio: addM(h, ini) });
+  S.parcelamentos = [pc('Celular novo', 'Cartão de crédito', 'Cartão 1', '', 'Eletrônicos', 3600, 12, '', -6),
+    pc('Curso online', 'Pix parcelado', '', 'Banco X', 'Educação', 1200, 6, '', -2),
+    pc('Financiamento do carro', 'Financiamento', '', 'Banco Y', 'Transporte', 55200, 48, 1150, -20),
+    pc('Empréstimo pessoal', 'Empréstimo/Dívida', '', 'Banco Z', 'Outros', 5600, 10, 560, -3)];
+  let odo = 41200;
+  for (let i = 0; i < 8; i++) {
+    const dt = new Date(); dt.setDate(dt.getDate() - (7 - i) * 13);
+    const lt = 35 + (i % 3) * 1.5; if (i) odo += 380 + (i % 4) * 25;
+    S.combustivel.push({ id: uid(), data: `${dt.getFullYear()}-${p2(dt.getMonth() + 1)}-${p2(dt.getDate())}`, valor: +(lt * 6.09).toFixed(2), litros: lt, odometro: odo, tipo: 'Gasolina', posto: 'Posto Centro' });
+  }
+  save(); render(); toast('Exemplo carregado. Para limpar: Mais > Apagar tudo.');
+}
+const ACT = {
+  exemplo: carregaExemplo, backup, csv: exportarCSV,
+  restaurar: () => $('#fileIn').click(),
+  addcat: () => { S.config.categorias.push({ nome: 'Nova categoria', meta: 0 }); save(); render(); },
+  delcat: e => { const i = +e.dataset.i; if (confirm(`Remover a categoria "${S.config.categorias[i].nome}"?`)) { S.config.categorias.splice(i, 1); save(); render(); } },
+  addcartao: () => { S.config.cartoes.push(`Cartão ${S.config.cartoes.length + 1}`); save(); render(); },
+  delcartao: e => { const i = +e.dataset.i; if (confirm(`Remover "${S.config.cartoes[i]}"?`)) { S.config.cartoes.splice(i, 1); save(); render(); } },
+  apagar: () => { if (confirm('Apagar TODOS os dados deste aparelho? Faça um backup antes.') && confirm('Tem certeza? Não dá para desfazer.')) { S = novo(); save(); render(); } }
+};
+
+// ---------- navegação
+let tab = 'painel', mesSel = ymHoje();
+const TITULOS = { painel: 'Painel', lanc: 'Lançamentos', fixos: 'Fixos e rendas', parc: 'Parcelas e dívidas', comb: 'Carro', mais: 'Mais' };
+const VIEWS = { painel: vPainel, lanc: vLanc, fixos: vFixos, parc: vParcelas, comb: vComb, mais: vMais };
+const FAB_KIND = { painel: 'lanc', lanc: 'lanc', fixos: 'rec', parc: 'parc', comb: 'comb' };
+function render() {
+  $('#title').textContent = TITULOS[tab];
+  $('#monthNav').style.display = ['painel', 'lanc', 'fixos', 'parc'].includes(tab) ? 'flex' : 'none';
+  $('#mLabel').textContent = mLong(mesSel);
+  $('#fab').style.display = FAB_KIND[tab] ? 'block' : 'none';
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('#view').innerHTML = VIEWS[tab]();
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; render(); window.scrollTo(0, 0); } });
+$('#mPrev').addEventListener('click', () => { mesSel = addM(mesSel, -1); render(); });
+$('#mNext').addEventListener('click', () => { mesSel = addM(mesSel, 1); render(); });
+$('#fab').addEventListener('click', () => openForm(FAB_KIND[tab]));
+$('#view').addEventListener('click', e => {
+  const a = e.target.closest('[data-act]');
+  if (a) { e.preventDefault(); ACT[a.dataset.act](a); return; }
+  const ed = e.target.closest('[data-edit]');
+  if (ed) { const [k, id] = ed.dataset.edit.split(':'); openForm(k, id); }
+});
+$('#view').addEventListener('change', e => {
+  const t = e.target, d = t.dataset;
+  if (d.cfg) S.config[d.cfg] = num(t.value);
+  else if (d.cat !== undefined) { const c = S.config.categorias[+d.cat]; if (d.f === 'nome') c.nome = t.value.trim() || c.nome; else c.meta = num(t.value); }
+  else if (d.cartao !== undefined) S.config.cartoes[+d.cartao] = t.value.trim() || S.config.cartoes[+d.cartao];
+  else return;
+  save(); toast('Salvo');
+});
+$('#dlgBody').addEventListener('input', aplicaSi);
+$('#dlgBody').addEventListener('change', aplicaSi);
+$('#dlgBody').addEventListener('click', e => {
+  const f = e.target.closest('[data-f]')?.dataset.f;
+  if (f === 'ok') salvarForm();
+  else if (f === 'cancel') $('#dlg').close();
+  else if (f === 'del' && confirm('Excluir este item?')) {
+    const col = S[COL[formCtx.kind]]; col.splice(col.findIndex(x => x.id === formCtx.id), 1);
+    save(); $('#dlg').close(); render(); toast('Excluído');
+  }
+});
+
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+render();
+</script>
+</body>
+</html>
